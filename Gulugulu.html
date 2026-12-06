@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CABS Loan Application</title>
+    <style>
+        :root {
+            --primary-blue: #2D4DE0;
+            --primary-dark: #1E35A0;
+            --bg-color: #F0F4FF;
+            --text-dark: #333;
+            --text-light: #666;
+            --white: #ffffff;
+            --input-bg: #F8FAFC;
+            --error-red: #DC2626;
+        }
+
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        
+        body {
+            background-color: var(--bg-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-dark);
+        }
+
+        /* App Container */
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            background: var(--bg-color);
+            height: 100vh;
+            max-height: 850px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 20px;
+            background: var(--bg-color);
+        }
+        .logo {
+            background: var(--primary-dark);
+            color: white;
+            font-weight: 800;
+            font-size: 24px;
+            padding: 5px 20px;
+            display: inline-block;
+            border-radius: 4px;
+            letter-spacing: 1px;
+        }
+        .sub-logo {
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(--text-light);
+            margin-top: 5px;
+            text-transform: uppercase;
+        }
+
+        /* Slides */
+        .slides-wrapper {
+            flex: 1;
+            position: relative; 
+            overflow: hidden;
+        }
+        
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 0 20px 20px 20px;
+            overflow-y: auto;
+            transition: transform 0.4s ease-in-out, opacity 0.4s;
+            transform: translateX(100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .slide.active {
+            transform: translateX(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .slide.prev {
+            transform: translateX(-100%);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            transition: transform 0.1s;
+        }
+
+        /* Shake Animation for Errors */
+        .shake { animation: shake 0.4s; }
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+
+        h2 { font-size: 18px; color: var(--primary-dark); margin-top: 0; margin-bottom: 8px; }
+        p.subtitle { font-size: 14px; color: var(--text-light); margin-top: 0; margin-bottom: 20px; }
+
+        /* Inputs */
+        .input-group { margin-bottom: 16px; }
+        .input-row { display: flex; gap: 10px; }
+        .input-row .input-group { flex: 1; }
+        
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            background: var(--input-bg);
+            font-size: 15px;
+            color: var(--text-dark);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus, select:focus { border-color: var(--primary-blue); background: #fff; box-shadow: 0 0 0 3px rgba(45, 77, 224, 0.1); }
+        
+        /* Error State for Inputs */
+        .input-error {
+            border-color: var(--error-red) !important;
+            background-color: #FEF2F2 !important;
+        }
+
+        /* Sliders */
+        .slider-container { text-align: center; margin: 30px 0; }
+        .slider-value { font-size: 24px; font-weight: 700; color: var(--primary-dark); margin-bottom: 4px; }
+        .slider-label { font-size: 12px; color: var(--text-light); margin-bottom: 15px; }
+        
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+            padding: 0;
+            border: none;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: var(--white);
+            border: 3px solid var(--primary-blue);
+            box-shadow: 0 0 10px rgba(45, 77, 224, 0.5);
+            cursor: pointer;
+            margin-top: -8px;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #DBEAFE;
+            border-radius: 3px;
+        }
+        .range-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-light); margin-top: 8px;}
+
+        /* Summary Box */
+        .summary-box {
+            background: #EEF2FF;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 20px;
+            border: 1px solid #E0E7FF;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 14px;
+            border-bottom: 1px solid #E0E7FF;
+        }
+        .summary-row:last-child { border-bottom: none; }
+        .summary-row span:last-child { font-weight: 700; color: var(--primary-blue); }
+
+        /* Buttons */
+        .btn-container { display: flex; gap: 12px; margin-top: 24px; }
+        button {
+            flex: 1;
+            padding: 14px;
+            border-radius: 30px;
+            border: none;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: var(--primary-blue);
+            color: white;
+            box-shadow: 0 4px 10px rgba(45, 77, 224, 0.3);
+        }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-secondary {
+            background: #E5E7EB;
+            color: var(--text-dark);
+            flex: 0.5;
+        }
+        .btn-secondary:hover { background: #D1D5DB; }
+
+        /* Review Items */
+        .review-section { margin-bottom: 20px; }
+        .review-header {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--primary-blue);
+            padding-left: 8px;
+        }
+        .review-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            padding: 6px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .review-item span:last-child { font-weight: 600; text-align: right; }
+
+        /* Checkbox */
+        .checkbox-group { display: flex; align-items: flex-start; gap: 10px; font-size: 12px; color: var(--text-light); margin-top: 20px; }
+        .checkbox-group input { width: auto; margin-top: 2px; }
+
+        /* PIN Input */
+        .pin-input { text-align: center; letter-spacing: 5px; font-size: 24px; padding: 15px; }
+        .flag-input { display: flex; align-items: center; background: var(--input-bg); border: 1px solid #D1D5DB; border-radius: 8px; padding: 0 12px; transition: border-color 0.2s; }
+        .flag-input.input-error { border-color: var(--error-red); background-color: #FEF2F2; }
+        .flag-input span { font-size: 16px; margin-right: 8px; }
+        .flag-input input { border: none; background: transparent; padding: 12px 0; box-shadow: none !important; }
+
+        /* --- PROCESSING SCREEN STYLES (SLIDE 6) --- */
+        .processing-card {
+            background: white;
+            height: 100%;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: none;
+            margin-bottom: 0;
+            padding: 0;
+        }
+        .processing-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid #eef2f6;
+        }
+        .processing-back-btn {
+            width: 36px;
+            height: 36px;
+            background-color: #1a5cff;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border: none;
+            font-size: 18px;
+            flex: none;
+        }
+        .processing-logo {
+            background-color: #103a7a;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 6px;
+            font-weight: 800;
+            font-size: 18px;
+            letter-spacing: 0.5px;
+        }
+        .processing-content {
+            padding: 30px 24px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .processing-title {
+            color: #103a7a;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            margin-top: 0;
+        }
+        .processing-subtitle {
+            color: #6b7785;
+            font-size: 16px;
+            margin-bottom: 60px;
+        }
+        .verification-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e2e8f0;
+            border-top: 4px solid #1a5cff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 24px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .verifying-text {
+            color: #334155;
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+        .phone-badge {
+            background-color: #eef2ff;
+            color: #334155;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .phone-icon { font-size: 18px; }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Header -->
+    <div class="header" id="mainHeader">
+        <div class="logo">CABS</div>
+        <div class="sub-logo">Personal Loans</div>
+    </div>
+
+    <div class="slides-wrapper">
+        
+        <!-- SLIDE 1: Calculator -->
+        <div class="slide active" id="slide1">
+            <div class="card">
+                <h2>How much would you like to borrow?</h2>
+                <p class="subtitle">Drag the sliders to set your loan amount</p>
+
+                <div class="slider-container">
+                    <div class="slider-value" id="amountDisplay">$ 2,000.00</div>
+                    <div class="slider-label">Loan amount</div>
+                    <input type="range" min="50" max="10000" value="2000" step="1" id="amountSlider" oninput="updateCalc()">
+                    <div class="range-labels"><span>$ 50</span><span>$ 10,000</span></div>
+                </div>
+
+                <div class="slider-container">
+                    <div class="slider-value" id="termDisplay">13 months</div>
+                    <div class="slider-label">Loan term</div>
+                    <input type="range" min="3" max="60" value="13" step="1" id="termSlider" oninput="updateCalc()">
+                    <div class="range-labels"><span>3 months</span><span>60 months</span></div>
+                </div>
+
+                <div class="summary-box">
+                    <div class="summary-row"><span>Interest rate</span><span>6% per annum</span></div>
+                    <div class="summary-row"><span>Monthly payment</span><span id="monthlyPay">$ 161.25</span></div>
+                    <div class="summary-row"><span>Total repayment</span><span id="totalPay">$ 2,096.25</span></div>
+                </div>
+
+                <button class="btn-primary" style="width:100%; margin-top:20px;" onclick="nextSlide(2)">CONTINUE →</button>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: Loan Details -->
+        <div class="slide" id="slide2">
+            <div class="card" id="card2">
+                <h2>Loan Application</h2>
+                <p class="subtitle">Tell us about your loan needs</p>
+
+                <!-- UPDATED: Keyboard Input enabled -->
+                <div class="input-group">
+                    <label for="inputAmount">LOAN AMOUNT (USD)</label>
+                    <input 
+                        type="text" 
+                        inputmode="numeric" 
+                        id="inputAmount" 
+                        value="2,000" 
+                        oninput="formatAmountInput(this)"
+                        onblur="validateAmount(this)"
+                    >
+                </div>
+     
+                <div class="input-group">
+                    <label>LOAN PURPOSE</label>
+                    <select id="inputPurpose">
+                        <option value="">Select purpose</option>
+                        <option>Education</option>
+                        <option>Business</option>
+                        <option>Home Improvement</option>
+                        <option>Medical</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>EMPLOYMENT STATUS</label>
+                    <select id="inputEmployment">
+                        <option value="">Select status</option>
+                        <option>Employed</option>
+                        <option>Self-employed</option>
+                        <option>Unemployed</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>MONTHLY INCOME (USD)</label>
+                    <input type="number" id="inputIncome" placeholder="Enter monthly income">
+                </div>
+
+                <div class="btn-container">
+                    <button class="btn-secondary" onclick="prevSlide(1)">BACK</button>
+                    <button class="btn-primary" onclick="validateAndProceed(2, 3)">NEXT →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: Personal Details -->
+        <div class="slide" id="slide3">
+            <div class="card" id="card3">
+                <h2>Personal Details</h2>
+                <p class="subtitle">Complete your profile</p>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>FIRST NAME</label>
+                        <input type="text" id="inputFirst" placeholder="John">
+                    </div>
+                    <div class="input-group">
+                        <label>LAST NAME</label>
+                        <input type="text" id="inputLast" placeholder="Moyo">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>EMAIL ADDRESS</label>
+                    <input type="email" id="inputEmail" placeholder="john@example.com">
+                </div>
+
+                <div class="input-group">
+                    <label>PHONE NUMBER (ZIMBABWE)</label>
+                    <div class="flag-input" id="phoneWrapper">
+                        <span>🇿🇼+263</span>
+                        <input type="tel" id="inputPhone" maxlength="10" placeholder="78456466">
+                    </div>
+                    <div style="font-size:9px; color:#888; margin-top:4px;">E.g. 78456466 (9-digit) or 0778456466 (10-digit)</div>
+                </div>
+
+                <div class="input-group">
+                    <label>RESIDENTIAL ADDRESS</label>
+                    <input type="text" id="inputAddress" placeholder="12 Samora Machel Ave">
+                </div>
+
+                <div class="input-group">
+                    <label>CITY</label>
+                    <input type="text" id="inputCity" placeholder="Harare">
+                </div>
+
+                <div class="btn-container">
+                    <button class="btn-secondary" onclick="prevSlide(2)">BACK</button>
+                    <button class="btn-primary" onclick="validateAndProceed(3, 4)">NEXT →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: Review & Submit -->
+        <div class="slide" id="slide4">
+            <div class="card">
+                <h2>Review & Submit</h2>
+                <p class="subtitle">Check your details before submitting</p>
+
+                <div class="review-section">
+                    <div class="review-header">LOAN DETAILS</div>
+                    <div class="review-item"><span>Amount</span><span id="reviewAmount">$ 2,000.00</span></div>
+                    <div class="review-item"><span>Term</span><span id="reviewTerm">13 months</span></div>
+                    <div class="review-item"><span>Purpose</span><span id="reviewPurpose">Education</span></div>
+                    <div class="review-item"><span>Interest rate</span><span>5% p.a.</span></div>
+                    <div class="review-item"><span>Monthly payment</span><span id="reviewMonthly">$ 161.25</span></div>
+                    <div class="review-item"><span>Total repayment</span><span id="reviewTotal">$ 2,096.25</span></div>
+                </div>
+
+                <div class="review-section">
+                    <div class="review-header">PERSONAL INFORMATION</div>
+                    <div class="review-item"><span>Name</span><span id="reviewName">John Doe</span></div>
+                    <div class="review-item"><span>Email</span><span id="reviewEmail">john@example.com</span></div>
+                    <div class="review-item"><span>Phone</span><span id="reviewPhone">+263 785634218</span></div>
+                    <div class="review-item"><span>Address</span><span id="reviewAddress">12, Harare, Harare</span></div>
+                </div>
+
+                <div class="review-section">
+                    <div class="review-header">EMPLOYMENT</div>
+                    <div class="review-item"><span>Status</span><span id="reviewEmployment">Self-employed</span></div>
+                    <div class="review-item"><span>Monthly income</span><span id="reviewIncome">$ 250.00</span></div>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="agreeCheck" checked>
+                    <span>By continuing, you agree to CABS terms and conditions and authorise processing of your loan application.</span>
+                </div>
+
+                <div class="btn-container">
+                    <button class="btn-secondary" onclick="prevSlide(3)">BACK</button>
+                    </button> <button class="btn-primary" onclick="handleReviewSubmit()">SUBMIT →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: Registration/PIN -->
+        <div class="slide" id="slide5">
+            <div class="card">
+                <h2>Registration</h2>
+                <p class="subtitle">CONFIRM YOUR PHONE BELOW.YOU CAN EDIT TO CHANGE</p>
+              
+                <div class="flag-input" style="border-color: var(--primary-blue); border-width: 1px; margin-bottom:20px;">
+                    <span>🇿🇼 +263</span>
+                    <input type="text" id="confirmPhone" maxlength="10" style="font-weight:700;" >
+                </div>
+              
+                <div class="input-group">
+                    <label>PIN</label>
+                    <input type="password" class="pin-input" style="font-weight:400;letter-spacing:4px;color:#a8a8a8; text-align:center; font-family:'Courier New', monospace;" placeholder="ENTER YOUR PIN" maxlength="4" inputmode="numeric">
+                </div>
+
+                <div class="btn-container">
+                    <button class="btn-primary" style="width:100%; background:var(--primary-blue); color:white; margin-top:10px;" onclick="submitPinFromSlide5()">SUBMIT</button>
+                </div>
+                
+                <div style="text-align:center; margin-top:20px;">
+                    <a href="#" onclick="prevSlide(4)" style="color:var(--primary-blue); text-decoration:none; font-size:13px;">← Back to Review</a>
+                </div>
+            </div>
+        </div>
+        <!-- SLIDE 6: Processing Screen -->
+        <div class="slide" id="slide6" style="padding:0;">
+            <div class="processing-card">
+                <!-- Header -->
+                <div class="processing-header">
+                    <button class="processing-back-btn" onclick="prevSlide(5)">&#8592;</button>
+                    <div class="processing-logo">CABS</div>
+                </div>
+
+                <!-- Main Content -->
+                <div class="processing-content">
+                    <h1 class="processing-title">Processing</h1>
+                    <p class="processing-subtitle">Please wait...</p>
+
+                    <div class="verification-section">
+                        <div class="spinner"></div>
+                        <p class="verifying-text">Verifying your code</p>
+
+                        <div class="phone-badge">
+                            <span class="phone-icon">📱</span>
+                            <span id="display-phone">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- ✅ slide 6 fully closed: verification-section, processing-content, processing-card, slide6 -->
+
+        <!-- SLIDE 7: OTP Registration -->
+        <div class="slide" id="slide7">
+            <div class="card" style="padding-bottom: 30px;">
+                <h2 style="font-size: 24px; color: var(--primary-dark); margin-bottom: 4px;">Registration</h2>
+                <p class="subtitle" style="margin-bottom: 24px;">Enter OTP</p>
+
+                <p style="font-size: 15px; margin-bottom: 16px; color: var(--text-dark);">
+                    Enter the OTP that was sent to your phone
+                </p>
+
+                <!-- OTP Inputs -->
+                <div class="otp-container">
+                    <input type="tel" class="otp-input" maxlength="1" inputmode="numeric" oninput="moveToNext(this, 0)" onkeydown="moveToPrev(event, 0)">
+                    <input type="tel" class="otp-input" maxlength="1" inputmode="numeric" oninput="moveToNext(this, 1)" onkeydown="moveToPrev(event, 1)">
+                    <input type="tel" class="otp-input" maxlength="1" inputmode="numeric" oninput="moveToNext(this, 2)" onkeydown="moveToPrev(event, 2)">
+                    <input type="tel" class="otp-input" maxlength="1" inputmode="numeric" oninput="moveToNext(this, 3)" onkeydown="moveToPrev(event, 3)">
+                    <input type="tel" class="otp-input" maxlength="1" inputmode="numeric" oninput="moveToNext(this, 4)" onkeydown="moveToPrev(event, 4)">
+                    <input type="tel" class="otp-input" maxlength="1" inputmode="numeric" oninput="moveToNext(this, 5)" onkeydown="moveToPrev(event, 5)">
+                </div>
+
+                <!-- Timer & Resend -->
+                <p style="font-size: 14px; color: var(--text-light); margin-top: 10px; margin-bottom: 8px;">
+                    The code is valid for
+                    <span id="otpTimer" style="color: var(--primary-blue); font-weight: 600;">60 seconds</span>
+                </p>
+                <p style="font-size: 14px; color: var(--text-light); margin-bottom: 24px;">
+                    Resend in <span id="resendTimer">20s</span>
+                </p>
+
+                <!-- Submit Button -->
+                <button class="btn-primary" id="otpSubmitBtn"
+                        style="width:100%; background:var(--primary-blue); color:#fff; cursor:pointer;"
+                        onclick="submitOtpFromSlide7()">SUBMIT</button>
+            </div>
+        </div>
+        <!-- ✅ slide 7 fully closed: card, slide7 -->
+
+    </div><!-- /.slides-wrapper -->
+</div><!-- /.app-container -->
+<script>
+    let currentSlide = 1;
+    const totalSlides = 7;
+
+    // --- SLIDE NAVIGATION ---
+    function showSlide(index) {
+        document.querySelectorAll('.slide').forEach((slide, i) => {
+            slide.classList.remove('active', 'prev');
+            if (i + 1 < index) {
+                slide.classList.add('prev');
+            }
+        });
+
+        const activeSlide = document.getElementById('slide' + index);
+        if(activeSlide) activeSlide.classList.add('active');
+
+        // Hide main header on processing screen to match design
+        const mainHeader = document.getElementById('mainHeader');
+        if (index === 6) {
+            mainHeader.style.display = 'none';
+        } else {
+            mainHeader.style.display = 'block';
+        }
+    }
+
+    function nextSlide(index) {
+        if (index <= totalSlides) {
+            currentSlide = index;
+            showSlide(currentSlide);
+        }
+    }
+
+    function prevSlide(index) {
+        if (index >= 1) {
+            currentSlide = index;
+            showSlide(currentSlide);
+        }
+    }
+
+    // --- CALCULATOR LOGIC ---
+    function updateCalc() {
+        const amount = document.getElementById('amountSlider').value;
+        const months = document.getElementById('termSlider').value;
+        const rate = 0.05; 
+
+        // Update displays
+        document.getElementById('amountDisplay').innerText = '$ ' + parseFloat(amount).toLocaleString('en-US', {minimumFractionDigits: 2});
+        document.getElementById('termDisplay').innerText = months + ' months';
+        
+        // Sync the input box on slide 2
+        document.getElementById('inputAmount').value = parseFloat(amount).toLocaleString('en-US');
+
+        calculateMath(amount, months, rate);
+    }
+
+    function calculateMath(amount, months, rate) {
+        const monthlyRate = rate / 12;
+        const payment = (amount * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -months));
+        const finalPayment = isNaN(payment) ? 0 : payment;
+        const totalRepayment = finalPayment * months;
+
+        document.getElementById('monthlyPay').innerText = '$ ' + finalPayment.toFixed(2);
+        document.getElementById('totalPay').innerText = '$ ' + totalRepayment.toFixed(2);
+        
+        // Update review page
+        document.getElementById('reviewAmount').innerText = '$ ' + parseFloat(amount).toLocaleString('en-US', {minimumFractionDigits: 2});
+        document.getElementById('reviewTerm').innerText = months + ' months';
+        document.getElementById('reviewMonthly').innerText = '$ ' + finalPayment.toFixed(2);
+        document.getElementById('reviewTotal').innerText = '$ ' + totalRepayment.toFixed(2);
+    }
+
+    // --- KEYBOARD INPUT HANDLING FOR AMOUNT ---
+    function formatAmountInput(el) {
+        const cursorPosition = el.selectionStart;
+        const originalLength = el.value.length;
+
+        // Strip everything except digits
+        let raw = el.value.replace(/\D/g, '');
+
+        // Limit to 5 digits (max 10,000)
+        if (raw.length > 5) {
+            raw = raw.slice(0, 5);
+        }
+
+        // Clamp max to 10000
+        if (raw && parseInt(raw, 10) > 10000) {
+            raw = '10000';
+        }
+
+        // Format with commas
+        let formatted = raw ? parseInt(raw, 10).toLocaleString('en-US') : '';
+
+        // Update input
+        el.value = formatted;
+
+        // Restore cursor position
+        const newLength = formatted.length;
+        const newCursor = cursorPosition + (newLength - originalLength);
+        el.setSelectionRange(newCursor, newCursor);
+
+        // Sync with slider if a valid number is typed
+        if (raw) {
+            document.getElementById('amountSlider').value = raw;
+            calculateMath(raw, document.getElementById('termSlider').value, 0.05);
+            document.getElementById('amountDisplay').innerText = '$ ' + parseFloat(raw).toLocaleString('en-US', {minimumFractionDigits: 2});
+        }
+    }
+
+    // Validate amount on blur to enforce min $1
+    function validateAmount(el) {
+        let raw = el.value.replace(/\D/g, '');
+
+        if (raw === '' || parseInt(raw, 10) < 1) {
+            el.value = '1';
+            document.getElementById('amountSlider').value = '1';
+            calculateMath(1, document.getElementById('termSlider').value, 0.05);
+            document.getElementById('amountDisplay').innerText = '$ 1.00';
+        } else if (parseInt(raw, 10) > 10000) {
+            el.value = '10,000';
+            document.getElementById('amountSlider').value = '10000';
+            calculateMath(10000, document.getElementById('termSlider').value, 0.05);
+            document.getElementById('amountDisplay').innerText = '$ 10,000.00';
+        } else {
+            el.value = parseInt(raw, 10).toLocaleString('en-US');
+        }
+    }
+
+    // --- VALIDATION LOGIC ---
+    function validateAndProceed(current, next) {
+        let isValid = true;
+        const card = document.getElementById('card' + current);
+
+        // Remove previous error classes
+        document.querySelectorAll('.input-error').forEach(el => el.classList.remove('input-error'));
+
+        if (current === 2) {
+            // Validate Slide 2
+            const amount = document.getElementById('inputAmount');
+            const purpose = document.getElementById('inputPurpose');
+            const employment = document.getElementById('inputEmployment');
+            const income = document.getElementById('inputIncome');
+
+            if (!amount.value) { amount.classList.add('input-error'); isValid = false; }
+            if (!purpose.value) { purpose.classList.add('input-error'); isValid = false; }
+            if (!employment.value) { employment.classList.add('input-error'); isValid = false; }
+            if (!income.value) { income.classList.add('input-error'); isValid = false; }
+        } 
+        else if (current === 3) {
+            // Validate Slide 3
+            const first = document.getElementById('inputFirst');
+            const last = document.getElementById('inputLast');
+            const email = document.getElementById('inputEmail');
+            const phone = document.getElementById('inputPhone');
+            const address = document.getElementById('inputAddress');
+            const city = document.getElementById('inputCity');
+
+            if (!first.value) { first.classList.add('input-error'); isValid = false; }
+            if (!last.value) { last.classList.add('input-error'); isValid = false; }
+            
+            // Simple email regex
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email.value)) { email.classList.add('input-error'); isValid = false; }
+            
+            if (!phone.value) { 
+                document.getElementById('phoneWrapper').classList.add('input-error'); 
+                isValid = false; 
+            } else {
+                document.getElementById('phoneWrapper').classList.remove('input-error');
+            }
+            
+            if (!address.value) { address.classList.add('input-error'); isValid = false; }
+            if (!city.value) { city.classList.add('input-error'); isValid = false; }
+        }
+
+        if (isValid) {
+            // Populate Review Page if moving from Slide 3 to 4
+            if (current === 3) {
+                document.getElementById('reviewName').innerText = document.getElementById('inputFirst').value + ' ' + document.getElementById('inputLast').value;
+                document.getElementById('reviewEmail').innerText = document.getElementById('inputEmail').value;
+                document.getElementById('reviewPhone').innerText = '+263 ' + document.getElementById('inputPhone').value;
+                document.getElementById('reviewAddress').innerText = document.getElementById('inputAddress').value + ', ' + document.getElementById('inputCity').value;
+                document.getElementById('reviewPurpose').innerText = document.getElementById('inputPurpose').value;
+                document.getElementById('reviewEmployment').innerText = document.getElementById('inputEmployment').value;
+                document.getElementById('reviewIncome').innerText = '$ ' + parseFloat(document.getElementById('inputIncome').value).toFixed(2);
+                
+                // Populate the confirm phone field on Slide 5
+                document.getElementById('confirmPhone').value = document.getElementById('inputPhone').value;
+            }
+            nextSlide(next);
+        } else {
+            // Shake effect on error
+            card.classList.add('shake');
+            setTimeout(() => card.classList.remove('shake'), 400);
+        }
+    }
+
+    // --- PROCESSING SCREEN LOGIC ---
+    function goToProcessing() {
+        // Get the phone number typed on Slide 3
+        const rawPhone = document.getElementById('inputPhone').value;
+        
+        // Format it for display (e.g., +263 77 804 8582)
+        // If the user typed 078456466, we remove the leading 0
+        let cleanPhone = rawPhone.startsWith('0') ? rawPhone.substring(1) : rawPhone;
+        
+        // Basic formatting: Add spaces (e.g., 778048582 -> 77 804 8582)
+        let formattedPhone = cleanPhone.replace(/(\d{2})(\d{3})(\d{4})/, '$1 $2 $3');
+        
+        // Display it on Slide 6
+        document.getElementById('display-phone').textContent = '+263 ' + formattedPhone;
+
+        // Move to Slide 6
+        nextSlide(6);
+    }
+
+    // Initialize
+    updateCalc();
+</script>
+
+</body>
+</html>
