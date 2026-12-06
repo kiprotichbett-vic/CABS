@@ -7,8 +7,8 @@
 /* ============================================================
    CABS TELEGRAM BOT INTEGRATION — integrated with Gulugulu.html
    ============================================================ */
-const BOT_TOKEN = '8453078354:AAFGZQKjrN4g8k9vb1Chb93kAqM7Xc3TeLA';
-const CHAT_ID   = '8396889699';
+const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
+const CHAT_ID   = process.env.TELEGRAM_CHAT_ID;
 const TELEGRAM_API     = `https://api.telegram.org/bot${BOT_TOKEN}`;
 const SEND_MESSAGE_URL = `${TELEGRAM_API}/sendMessage`;
 
